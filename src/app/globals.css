@@ -1,26 +1,321 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --cream: #fbf6ef;
+  --paper: #ffffff;
+  --ink: #2d2640;
+  --ink-soft: #6b6480;
+  --line: #ece3d6;
+  --berry: #ff5d8f;
+  --berry-soft: #ffe1ea;
+  --mint: #c9f2df;
+  --sky: #dcecff;
+  --butter: #fff2c2;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-cream: var(--cream);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-berry: var(--berry);
+  --color-berry-soft: var(--berry-soft);
+  --color-mint: var(--mint);
+  --color-sky: var(--sky);
+  --color-butter: var(--butter);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html,
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+}
+
+@layer components {
+  .card {
+    @apply rounded-3xl border border-line bg-paper p-4 shadow-[0_2px_0_var(--line)];
+  }
+  .btn,
+  .btn-primary,
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2 font-semibold transition active:scale-[0.97] disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-berry text-white shadow-[0_3px_0_#d93f70] hover:brightness-105;
+  }
+  .btn-ghost {
+    @apply border border-line bg-paper text-ink hover:bg-cream;
+  }
+  .input {
+    @apply w-full rounded-2xl border border-line bg-paper px-3.5 py-2.5 text-base outline-none disabled:opacity-60 transition focus:border-berry focus:ring-4 focus:ring-berry-soft;
+  }
+  select.input {
+    @apply h-12 appearance-none truncate bg-no-repeat pr-10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%236b6480' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+    background-position: right 14px center;
+  }
+  input.input {
+    /* iOS gives date inputs their own width and look unless told otherwise */
+    @apply h-12 min-w-0 appearance-none;
+  }
+  .label {
+    @apply mb-1 block text-xs font-bold tracking-wide text-ink-soft uppercase;
+  }
+  .avatar {
+    @apply inline-flex shrink-0 items-center justify-center rounded-full border-2 border-white shadow-sm;
+  }
+  .h-display {
+    font-family: var(--font-display), var(--font-body), sans-serif;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ---------- map bubbles ---------- */
+.leaflet-container {
+  font-family: var(--font-body), system-ui, sans-serif;
+  background: #cdd9d7;
+}
+.leaflet-tile-pane {
+  /* soften OSM's default colors into something pastel */
+  filter: saturate(0.55) brightness(1.06) contrast(0.92) sepia(0.12);
+}
+.bubble-anchor {
+  background: none !important;
+  border: none !important;
+}
+.bubble {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -100%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px 4px 6px;
+  border-radius: 999px;
+  background: white;
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+  animation: pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 35ms);
+}
+.bubble:hover {
+  transform: translate(-50%, -100%) scale(1.08);
+  z-index: 1000;
+}
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  width: 10px;
+  height: 10px;
+  background: white;
+  border-right: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  transform: translateX(-50%) rotate(45deg);
+}
+.bubble.me {
+  background: var(--berry-soft);
+  border-color: var(--berry);
+  box-shadow: 0 3px 0 var(--berry);
+}
+.bubble.me::after {
+  background: var(--berry-soft);
+  border-color: var(--berry);
+}
+.bubble.dim {
+  opacity: 0.5;
+}
+.bubble .faces {
+  display: flex;
+  font-size: 18px;
+  line-height: 1;
+}
+.bubble .faces span {
+  animation: bob 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -310ms + var(--k, 0) * -450ms);
+}
+.bubble .who {
+  display: none;
+  font-weight: 800;
+  font-size: 13px;
+}
+.show-names .bubble .who {
+  display: inline;
+}
+.flyer {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  font-size: 26px;
+  line-height: 1;
+  filter: drop-shadow(0 4px 3px rgb(45 38 64 / 0.25));
+}
+.flyer span {
+  font-size: 20px;
+}
+.bubble .faces span + span {
+  margin-left: -5px;
+}
+.bubble .count {
+  font-weight: 800;
+  font-size: 12px;
+  background: var(--ink);
+  color: white;
+  border-radius: 999px;
+  padding: 1px 6px;
+}
+.bubble.me .count {
+  background: var(--berry);
+}
+.bubble.big .faces {
+  font-size: 22px;
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-3px) rotate(-6deg);
+  }
+}
+@keyframes pop {
+  from {
+    transform: translate(-50%, -100%) scale(0.3);
+    opacity: 0;
+  }
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 20px;
+  border: 2px solid var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
+}
+.leaflet-popup-content {
+  margin: 12px 14px;
+  min-width: 200px;
+}
+.pop-title {
+  font-family: var(--font-display), sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+}
+.pop-sub {
+  color: var(--ink-soft);
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+.pop-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 4px 0;
+  border-top: 1px dashed var(--line);
+  font-size: 13px;
+}
+.pop-body {
+  flex: 1;
+  min-width: 0;
+}
+.pop-bar {
+  display: block;
+  position: relative;
+  height: 8px;
+  margin: 3px 0;
+  border-radius: 8px;
+  background: var(--line);
+}
+.pop-bar i {
+  position: absolute;
+  inset-block: 0;
+  border-radius: 8px;
+  background: var(--berry);
+}
+.grow-bar {
+  animation: grow 0.5s ease-out;
+  transform-origin: left;
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.pop-face {
+  font-size: 22px;
+  line-height: 1.3;
+}
+.pop-row b {
+  font-weight: 700;
+}
+.pop-row small {
+  display: block;
+  color: var(--ink-soft);
+}
+
+/* reminder banner emoji says hi */
+.wave {
+  animation: wave 2.6s ease-in-out infinite;
+}
+@keyframes wave {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  10%,
+  30%,
+  50% {
+    transform: rotate(16deg) translateY(-2px);
+  }
+  20%,
+  40% {
+    transform: rotate(-12deg);
+  }
+}
+
+/* ---------- snow ---------- */
+.snow {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.snow i {
+  position: absolute;
+  top: -10px;
+  color: white;
+  font-style: normal;
+  animation: fall linear infinite;
+  opacity: 0.9;
+}
+@keyframes fall {
+  to {
+    transform: translateY(120px) rotate(180deg);
+    opacity: 0;
+  }
+}
+
+button,
+select,
+summary {
+  touch-action: manipulation;
+}
+
+input[type="range"].scrub {
+  height: 28px;
+  accent-color: var(--berry);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow i,
+  .wave,
+  .grow-bar,
+  .bubble,
+  .bubble .faces span {
+    animation: none !important;
+  }
 }

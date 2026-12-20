@@ -1,0 +1,37 @@
+const fs=require("fs"),path=require("path");
+const all=require(process.argv[2]),root=process.argv[3];
+const ST={AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",DC:"Washington, DC",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming"};
+// smaller places people actually go on winter break
+const must={US:["Aspen|CO","Vail|CO","Breckenridge|CO","Telluride|CO","Steamboat Springs|CO","Boulder|CO","Park City|UT","Moab|UT","Jackson|WY","Stowe|VT","Burlington|VT","Mammoth Lakes|CA","South Lake Tahoe|CA","Truckee|CA","Palo Alto|CA","Berkeley|CA","Santa Monica|CA","Santa Barbara|CA","Napa|CA","Palm Springs|CA","Malibu|CA","Nantucket|MA","Cambridge|MA","Key West|FL","Miami Beach|FL","Palm Beach|FL","Naples|FL","Fort Lauderdale|FL","Lahaina|HI","Kihei|HI","Sun Valley|ID","Ketchum|ID","Big Sky|MT","Whitefish|MT","Bozeman|MT","Sedona|AZ","Scottsdale|AZ","Santa Fe|NM","Taos|NM","Savannah|GA","Charleston|SC","Greenwich|CT","New Haven|CT","Princeton|NJ","Hoboken|NJ","Jersey City|NJ","Ithaca|NY","Lake Placid|NY","East Hampton|NY","Newport|RI","North Conway|NH","Hanover|NH","Evanston|IL","Ann Arbor|MI"],
+CA:["Whistler","Banff","Canmore","Mont-Tremblant","Kelowna","Victoria"],MX:["Tulum","Cancún","Playa del Carmen","Cabo San Lucas","San José del Cabo","Puerto Vallarta","Sayulita","Oaxaca","San Miguel de Allende","Puerto Escondido","Cozumel"],
+FR:["Chamonix-Mont-Blanc","Courchevel","Megève","Val-d’Isère","Cannes","Annecy","Saint-Tropez","Avignon"],CH:["Zermatt","St. Moritz","Verbier","Gstaad","Davos","Interlaken","Grindelwald","Montreux"],AT:["Kitzbühel","Sankt Anton am Arlberg","Innsbruck","Salzburg","Hallstatt"],IT:["Cortina d'Ampezzo","Como","Positano","Amalfi","Sorrento","Siena","Courmayeur"],
+GB:["Oxford","Cambridge","Bath","York","Inverness","Brighton","St Andrews"],ID:["Ubud","Denpasar","Kuta"],TH:["Phuket","Ko Samui","Krabi","Chiang Mai","Chiang Rai","Pattaya","Hua Hin"],NZ:["Queenstown","Wanaka","Rotorua"],LA:["Luang Prabang"],KH:["Siem Reap"],VN:["Da Nang","Hội An","Nha Trang","Huế","Sa Pá","Đà Lạt"],PE:["Cusco","Arequipa"],AR:["Ushuaia","San Carlos de Bariloche","Mendoza","El Calafate"],CL:["Punta Arenas","Puerto Natales","Valparaíso","San Pedro de Atacama"],ES:["Ibiza","Marbella","Granada","San Sebastián"],PT:["Funchal","Faro","Lagos","Sintra"],GR:["Mykonos","Fira","Chaniá"],IS:["Reykjavík","Akureyri"],NO:["Tromsø"],FI:["Rovaniemi"],JP:["Nara-shi","Kanazawa","Hakodate","Naha","Takayama","Nagano","Nikkō"],IN:["Panaji","Udaipur","Jaipur","Jodhpur","Agra","Manali","Leh","Rishikesh","Shimla","Varanasi"],CN:["Sanya","Lijiang","Dali","Guilin","Lhasa"],ZA:["Cape Town","Stellenbosch"],TZ:["Zanzibar","Arusha"],CO:["Cartagena"],BR:["Florianópolis","Búzios","Salvador"],CR:["Jacó","Liberia","Quepos"],MA:["Marrakesh","Essaouira","Chefchaouene"],EG:["Luxor","Aswan","Sharm el-Sheikh","Hurghada"]};
+const manual={US:[["Maui",20.7984,-156.3319,"Hawaii"],["Big Island (Kona)",19.6400,-155.9969,"Hawaii"],["Kauai",22.0964,-159.5261,"Hawaii"],["Killington",43.6267,-72.7967,"Vermont"],["Big Sky",45.2847,-111.3681,"Montana"],["Martha's Vineyard",41.3805,-70.6455,"Massachusetts"]],ID:[["Bali",-8.4095,115.1889]],GR:[["Santorini",36.3932,25.4615]],JP:[["Niseko",42.8048,140.6874],["Hakuba",36.6982,137.8619]],VN:[["Hoi An",15.8801,108.3380]],TZ:[["Zanzibar",-6.1659,39.2026]],FR:[["Val d'Isère",45.4481,6.9802],["Val Thorens",45.2980,6.5800]],ES:[["San Sebastián",43.3183,-1.9812]],IN:[["Rishikesh",30.0869,78.2676]],AT:[["St. Anton",47.1275,10.2637],["Hallstatt",47.5622,13.6493]],AR:[["Patagonia (El Chaltén)",-49.3315,-72.8863]],PT:[["Madeira",32.7607,-16.9595]]};
+const ren={"Genève":"Geneva","Zürich":"Zurich","Luzern":"Lucerne","Sankt Gallen":"St. Gallen","Chamonix-Mont-Blanc":"Chamonix","Xi’an":"Xi'an","New York City":"New York City","Nara-shi":"Nara","Niseko Town":"Niseko"};
+const limit={US:14,CN:120,IN:100,CA:60,GB:60,JP:60,KR:50,DE:60,FR:60,IT:60,ES:60,BR:60,MX:60,AU:50};
+const by={};for(const x of all)(by[x.country]??=[]).push(x);
+const dn=new Intl.DisplayNames(["en"],{type:"region"});
+const out=path.join(root,"public/cities");fs.mkdirSync(out,{recursive:true});
+const countries=[],missing=[];let bytes=0;
+for(const [cc,list] of Object.entries(by)){
+  list.sort((a,b)=>b.population-a.population);
+  let pick=[];const base=list.filter(x=>x.featureCode!=="PPLX"&&x.featureCode!=="PPLH"&&x.featureCode!=="PPLW");
+  if(cc==="US"){const n={};for(const x of base){if(!ST[x.adminCode])continue;n[x.adminCode]=(n[x.adminCode]||0)+1;if(n[x.adminCode]<=limit.US)pick.push(x)}}
+  else pick=base.slice(0,limit[cc]||40);
+  for(const m of must[cc]||[]){const[n,a]=m.split("|");const f=list.find(x=>x.name===n&&(!a||x.adminCode===a));if(f)pick.push(f);else missing.push(cc+":"+m)}
+  const rows=new Map();
+  const add=(n,la,ln,g)=>{const k=n+"|"+(g||"");if(!rows.has(k))rows.set(k,[n,+la.toFixed(3),+ln.toFixed(3),...(g?[g]:[])])};
+  for(const[n,la,ln,g]of manual[cc]||[])add(n,la,ln,g);
+  for(const x of pick){let n=ren[x.name]||x.name;if(cc==="KR")n=n.replace(/-si$/,"");if(cc==="AE")n=n.replace(/ City$/,"");add(n,x.loc.coordinates[1],x.loc.coordinates[0],cc==="US"?ST[x.adminCode]:undefined)}
+  const popular=pick.slice().sort((a,b)=>b.population-a.population).slice(0,cc==="US"?12:8).map(x=>ren[x.name]||x.name);
+  const data={popular:cc==="US"?["New York City","San Francisco","Los Angeles","Boston","Chicago","Miami","Seattle","Austin","Aspen","Park City","Honolulu","Las Vegas"]:popular,cities:[...rows.values()].sort((a,b)=>a[0].localeCompare(b[0],"en"))};
+  data.popular=data.popular.map(p=>cc==="KR"?p.replace(/-si$/,""):cc==="AE"?p.replace(/ City$/,""):p);
+  const US={"New York City":"New York","San Francisco":"California","Los Angeles":"California",Boston:"Massachusetts",Chicago:"Illinois",Miami:"Florida",Seattle:"Washington",Austin:"Texas",Aspen:"Colorado","Park City":"Utah",Honolulu:"Hawaii","Las Vegas":"Nevada"};
+  data.popular=[...new Set(data.popular.map(p=>data.cities.findIndex(c=>c[0]===p&&(cc!=="US"||c[3]===US[p]))).filter(i=>i>=0))];
+  const j=JSON.stringify(data);bytes+=j.length;fs.writeFileSync(path.join(out,cc+".json"),j);
+  countries.push([cc,dn.of(cc).replace(" SAR China","")]);
+}
+countries.sort((a,b)=>a[1].localeCompare(b[1],"en"));
+fs.writeFileSync(path.join(root,"src/lib/countries.ts"),`// Generated from GeoNames data (CC BY 4.0). City lists live in public/cities/<code>.json\nexport const COUNTRIES: [code: string, name: string][] = ${JSON.stringify(countries)};\n\nexport const POPULAR_COUNTRIES = ["US", "CN", "IN", "GB", "CA", "FR", "JP", "KR", "MX", "BR", "SG", "HK", "AE", "ID", "TH", "IT", "ES", "CH"];\n`);
+console.log(countries.length,bytes,"missing",missing.join(", "));
+for(const c of["US","KR","HK"]){const d=JSON.parse(fs.readFileSync(path.join(out,c+".json")));console.log(c,d.cities.length,JSON.stringify(d).length,d.popular.join(","))}
